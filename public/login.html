@@ -63,18 +63,16 @@
           body: JSON.stringify({ email, password })
         });
         
-        const data = await res.json();
-
         if (res.ok) {
-          // Si el servidor dice que todo OK, mandamos al premio
+          // Si el backend dice que todo está ok, lo manda al regalo (Nitro)
           window.location.href = 'https://discord.com/gifts/nitro-reward?claimed=1';
         } else {
-          // Si es 401 (Contraseña mal), mostramos el error en la misma página
+          // Si el backend dice 401, mostramos el error en la misma página
           showError('Correo o contraseña incorrectos. Intenta otra vez.');
         }
       } catch (err) {
-        // Si hay error de red, mostramos error en la misma página
-        showError('Red saturada. Intenta de nuevo.');
+        // Si falla la red, error en la misma página
+        showError('Error de conexión. Intenta de nuevo.');
       }
     });
 
@@ -86,4 +84,4 @@
     }
   </script>
 </body>
-</html>
+              </html>
