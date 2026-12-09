@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Dashboard - VALTRIX</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&display=swap');
+    body { background: #050505; color: #fff; font-family: 'Outfit', sans-serif; margin: 0; padding: 20px; }
+    
+    #loginScreen { display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; }
+    .login-box { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(25px); padding: 40px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); text-align: center; width: 100%; max-width: 350px; }
+    .login-box input { width: 100%; padding: 15px; margin: 15px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: #fff; outline: none; box-sizing: border-box; text-align: center; font-size: 18px; letter-spacing: 2px; }
+    .login-box button { width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 12px; cursor: pointer; font-weight: 800; transition: 0.3s; }
+    .login-box button:hover { background: rgba(255,255,255,0.2); }
+    .error-text { color: #ff4d4d; font-size: 13px; margin-top: 10px; height: 20px; }
+    
+    #dashboardScreen { display: none; max-width: 1000px; margin: 0 auto; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; background: rgba(20, 20, 20, 0.6); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
+    th { background: rgba(255,255,255,0.05); font-weight: 600; color: #aaa; }
+    .btn-action { background: #ff4d4d; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-right: 5px; font-size: 12px; }
+    .btn-edit { background: #4a54ff; }
+    input[type="text"] { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px; border-radius: 4px; width: 100px; }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA DE LOGIN (3 PASOS) -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2 id="loginTitle">🛡️ Staff Access (1/3)</h2>
+      <p style="color: #aaa; font-size: 13px;">Ingresa la Contraseña 1</p>
+      <input type="password" id="passInput" placeholder="••••••••">
+      <button onclick="checkPass(1)">Verificar</button>
+      <p class="error-text" id="errorText"></p>
+    </div>
+  </div>
+
+  <!-- PANTALLA DEL DASHBOARD -->
+  <div id="dashboardScreen">
+    <h1>📊 Panel de Control - VALTRIX</h1>
+    <table id="linksTable">
+      <thead>
+        <tr>
+          <th>Link (Slug)</th>
+          <th>Título</th>
+          <th>Webhook</th>
+          <th>Correo Usado</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    let finalPassword = ''; // Guardará la contraseña 3 para las peticiones
+
+    async function checkPass(step) {
+      const pass = document.getElementById('passInput').value;
+      const errorText = document.getElementById('errorText');
+      errorText.textContent = '';
+
+      const res = await fetch('/api/dashboard/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step, password: pass })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        document.getElementById('passInput').value = '';
+        
+        if (step === 1) {
+          currentStep = 2;
+          document.getElementById('loginTitle').textContent = '🛡️ Staff Access (2/3)';
+          document.querySelector('.login-box p').textContent = 'Ingresa la Contraseña 2';
+        } else if (step === 2) {
+          currentStep = 3;
+          document.getElementById('loginTitle').textContent = '🛡️ Staff Access (3/3)';
+          document.querySelector('.login-box p').textContent = 'Ingresa la Contraseña 3';
+        } else if (step === 3) {
+          finalPassword = pass;
+          document.getElementById('loginScreen').style.display = 'none';
+          document.getElementById('dashboardScreen').style.display = 'block';
+          cargarLinks();
+        }
+      } else {
+        errorText.textContent = data.error || 'Contraseña incorrecta.';
+        // Si se bloquea (403)
+        if (res.status === 403) {
+          document.getElementById('passInput').disabled = true;
+          document.querySelector('.login-box button').disabled = true;
+        }
+      }
+    }
+
+    async function cargarLinks() {
+      const res = await fetch('/api/dashboard/links', {
+        headers: { 'x-auth-pass': finalPassword }
+      });
+      const links = await res.json();
+      
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      
+      for (const [slug, data] of Object.entries(links)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><a href="/p/${slug}" target="_blank" style="color:#00ffcc;">${slug}</a></td>
+          <td><input type="text" id="title-${slug}" value="${data.title}"></td>
+          <td style="font-size:10px; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${data.webhook}">${data.webhook}</td>
+          <td>${data.emailUsed || 'Ninguno'}</td>
+          <td style="color: ${data.status === 'Bypasseado' ? '#4caf50' : '#aaa'}">${data.status || 'Pendiente'}</td>
+          <td>
+            <button class="btn-action btn-edit" onclick="editar('${slug}')">💾</button>
+            <button class="btn-action" onclick="eliminar('${slug}')">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function editar(slug) {
+      const newTitle = document.getElementById(`title-${slug}`).value;
+      const newSlug = prompt('Nuevo nombre para el link (deja igual para no cambiar):', slug);
+      
+      await fetch('/api/dashboard/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-auth-pass': finalPassword },
+        body: JSON.stringify({ slug, newSlug, newTitle })
+      });
+      cargarLinks();
+    }
+
+    async function eliminar(slug) {
+      if (!confirm('¿Seguro que quieres eliminar este link?')) return;
+      await fetch('/api/dashboard/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-auth-pass': finalPassword },
+        body: JSON.stringify({ slug })
+      });
+      cargarLinks();
+    }
+  </script>
+</body>
+  </html>
