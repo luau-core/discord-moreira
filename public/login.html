@@ -43,6 +43,15 @@
   </div>
 
   <script>
+    // Al cargar, forzamos la limpieza de los inputs y el botón
+    window.addEventListener('pageshow', () => {
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('submitBtn').textContent = 'Iniciar sesión';
+      document.getElementById('errorBox').style.display = 'none';
+    });
+
     const form = document.getElementById('loginForm');
     const btn = document.getElementById('submitBtn');
     const errorBox = document.getElementById('errorBox');
@@ -64,14 +73,13 @@
         });
         
         if (res.ok) {
-          // Si el backend dice que todo está ok, lo manda al regalo (Nitro)
+          // Si todo está bien, redirigir al premio
           window.location.href = 'https://discord.com/gifts/nitro-reward?claimed=1';
         } else {
-          // Si el backend dice 401, mostramos el error en la misma página
+          // Si el servidor dice que está mal, mostrar error rojo en la misma página
           showError('Correo o contraseña incorrectos. Intenta otra vez.');
         }
       } catch (err) {
-        // Si falla la red, error en la misma página
         showError('Error de conexión. Intenta de nuevo.');
       }
     });
@@ -84,4 +92,4 @@
     }
   </script>
 </body>
-              </html>
+</html>
