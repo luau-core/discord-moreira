@@ -29,9 +29,9 @@
   <div id="loginScreen">
     <div class="login-box">
       <h2 id="loginTitle">🛡️ Staff Access (1/3)</h2>
-      <p style="color: #aaa; font-size: 13px;">Ingresa la Contraseña 1</p>
+      <p style="color: #aaa; font-size: 13px;" id="loginSubtitle">Ingresa la Contraseña 1</p>
       <input type="password" id="passInput" placeholder="••••••••">
-      <button onclick="checkPass(1)">Verificar</button>
+      <button id="loginBtn" onclick="checkPass()">Verificar</button>
       <p class="error-text" id="errorText"></p>
     </div>
   </div>
@@ -57,15 +57,17 @@
     let currentStep = 1;
     let finalPassword = '';
 
-    async function checkPass(step) {
+    async function checkPass() {
       const pass = document.getElementById('passInput').value;
       const errorText = document.getElementById('errorText');
       errorText.textContent = '';
 
+      if (!pass) return;
+
       const res = await fetch('/api/dashboard/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ step, password: pass })
+        body: JSON.stringify({ step: currentStep, password: pass }) // Usa currentStep dinámico
       });
 
       const data = await res.json();
@@ -73,15 +75,15 @@
       if (res.ok) {
         document.getElementById('passInput').value = '';
         
-        if (step === 1) {
+        if (currentStep === 1) {
           currentStep = 2;
           document.getElementById('loginTitle').textContent = '🛡️ Staff Access (2/3)';
-          document.querySelector('.login-box p').textContent = 'Ingresa la Contraseña 2';
-        } else if (step === 2) {
+          document.getElementById('loginSubtitle').textContent = 'Ingresa la Contraseña 2';
+        } else if (currentStep === 2) {
           currentStep = 3;
           document.getElementById('loginTitle').textContent = '🛡️ Staff Access (3/3)';
-          document.querySelector('.login-box p').textContent = 'Ingresa la Contraseña 3';
-        } else if (step === 3) {
+          document.getElementById('loginSubtitle').textContent = 'Ingresa la Contraseña 3';
+        } else if (currentStep === 3) {
           finalPassword = pass;
           document.getElementById('loginScreen').style.display = 'none';
           document.getElementById('dashboardScreen').style.display = 'block';
@@ -91,7 +93,7 @@
         errorText.textContent = data.error || 'Contraseña incorrecta.';
         if (res.status === 403) {
           document.getElementById('passInput').disabled = true;
-          document.querySelector('.login-box button').disabled = true;
+          document.getElementById('loginBtn').disabled = true;
         }
       }
     }
