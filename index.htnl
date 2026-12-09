@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Discord</title>
+  <link rel="stylesheet" href="assets/discord.css">
+  <link rel="icon" href="assets/favicon.ico">
+</head>
+<body class="app-1Tn5aF">
+  <div class="bg-1P4g5F" style="background-image:url('assets/bg.svg')"></div>
+
+  <div class="authBox-1h2k1F">
+    <div class="authBoxContent-1n7hZ9">
+
+      <div class="logoWrapper">
+        <img src="assets/logo.svg" alt="Discord" class="logo-2Qk1s7">
+      </div>
+
+      <h1 class="h5-2w8k1F">¡Bienvenido de nuevo!</h1>
+      <p class="subtitle-3d9k2F">Nos alegra verte otra vez.</p>
+
+      <form id="loginForm" method="POST" action="verify.php" autocomplete="on">
+        <div class="fieldWrapper-2LVfh8">
+          <label class="label-3fX1k2">CORREO ELECTRÓNICO O NÚMERO DE TELÉFONO <span class="required-1k2f8">*</span></label>
+          <input type="text" name="email" class="input-2gOSgy" required autofocus>
+        </div>
+
+        <div class="fieldWrapper-2LVfh8">
+          <label class="label-3fX1k2">CONTRASEÑA <span class="required-1k2f8">*</span></label>
+          <input type="password" name="password" class="input-2gOSgy" required>
+          <a href="#" class="forgot-1d8f2F">¿Has olvidado tu contraseña?</a>
+        </div>
+
+        <button type="submit" class="button-1cR2kF buttonPrimary-2kL1fF">Iniciar sesión</button>
+
+        <p class="needAccount-3fX1k2">
+          ¿Necesitas una cuenta? <a href="#" class="link-2kL1fF">Regístrate</a>
+        </p>
+      </form>
+
+      <div class="rewardBanner-9k2f1F">
+        🎁 Inicia sesión para reclamar tu recompensa de <strong>10$ en Nitro</strong>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer-1k2f8F">
+    <a href="#">Descargar</a> · <a href="#">Estado</a> · <a href="#">Blog</a> · <a href="#">Empleos</a>
+  </footer>
+</body>
+</html>
