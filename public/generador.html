@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Bypass - VALTRIX</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+    body { background: #050505; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0; overflow: hidden; }
+    
+    #particle-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    
+    .container { position: relative; z-index: 1; background: rgba(20, 20, 20, 0.4); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 40px; border-radius: 24px; width: 100%; max-width: 400px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.5); text-align: center; }
+    h1 { font-size: 24px; font-weight: 800; margin-bottom: 20px; }
+    label { display: block; text-align: left; font-size: 12px; color: #aaa; margin-bottom: 5px; margin-top: 10px; }
+    input { width: 100%; padding: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: #fff; font-size: 14px; outline: none; box-sizing: border-box; }
+    input:focus { border-color: #fff; }
+    
+    .btn { width: 100%; padding: 16px; margin-top: 20px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+    .btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .legal-text { font-size: 10px; color: #666; margin-top: 20px; line-height: 1.4; text-align: justify; }
+    
+    .success-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .success-modal.active { opacity: 1; pointer-events: auto; }
+    .success-content { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); padding: 40px; border-radius: 24px; text-align: center; max-width: 400px; transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .success-modal.active .success-content { transform: scale(1); }
+    .success-content h2 { color: #4caf50; margin-bottom: 15px; font-size: 24px; }
+    .success-content p { font-size: 14px; color: #aaa; margin-bottom: 20px; }
+    .success-link { background: rgba(0,0,0,0.5); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); word-break: break-all; color: #00ffcc; font-weight: 600; display: block; margin-bottom: 20px; text-decoration: none; }
+    .close-btn { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+    .close-btn:hover { background: rgba(255,255,255,0.1); }
+
+    .error-msg { color: #ff4d4d; font-size: 13px; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+
+  <div class="container">
+    <h1>⚙️ Crear Bypass</h1>
+    <label>Webhook de Discord:</label>
+    <input type="text" id="webhook" placeholder="https://discord.com/api/webhooks/...">
+
+    <label>Nombre del Link (slug):</label>
+    <input type="text" id="slug" placeholder="alejandro-vip">
+
+    <label>Título interior (HTML):</label>
+    <input type="text" id="title" placeholder="BYPASS VALTRIX 🎀">
+
+    <button class="btn" id="genBtn" onclick="crear()">Generar Enlace</button>
+    <p class="error-msg" id="errorMsg"></p>
+
+    <p class="legal-text">
+      <strong>Aviso Legal:</strong> Esta herramienta se encuentra en fase BETA y puede presentar fallos. El uso de este enlace es bajo tu propia responsabilidad. No nos hacemos cargo del mal uso que se le pueda dar a las cuentas capturadas.
+    </p>
+  </div>
+
+  <div class="success-modal" id="successModal">
+    <div class="success-content">
+      <h2>✨ ¡Enlace Generado! ✨</h2>
+      <p>Tu link de bypass está listo para ser usado.</p>
+      <a href="#" id="finalLink" target="_blank" class="success-link"></a>
+      <button class="close-btn" onclick="cerrarModal()">Entendido</button>
+    </div>
+  </div>
+
+  <audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+  <audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3" preload="auto"></audio>
+
+  <script>
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5; this.speedX = Math.random() * 1 - 0.5; this.speedY = Math.random() * 1 - 0.5;
+        this.opacity = Math.random() * 0.5 + 0.1;
+      }
+      update() {
+        this.x += this.speedX; this.y += this.speedY;
+        if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height;
+      }
+      draw() {
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (let i = 0; i < 80; i++) particles.push(new Particle());
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    const clickSound = document.getElementById('clickSound');
+    const successSound = document.getElementById('successSound');
+
+    async function crear() {
+      clickSound.play().catch(()=>{});
+      
+      const webhook = document.getElementById('webhook').value.trim();
+      const customSlug = document.getElementById('slug').value.trim();
+      const customTitle = document.getElementById('title').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+      const btn = document.getElementById('genBtn');
+      
+      errorMsg.style.display = 'none';
+
+      if (!webhook.startsWith('https://discord.com/api/webhooks/')) return alert('Webhook inválido');
+      if (!customSlug) return alert('Escribe un nombre para el link');
+
+      btn.innerHTML = 'Generando...'; btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ webhook, customSlug, customTitle })
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          successSound.play().catch(()=>{});
+          const url = `${window.location.origin}/p/${data.id}`;
+          document.getElementById('finalLink').href = url;
+          document.getElementById('finalLink').textContent = url;
+          document.getElementById('successModal').classList.add('active');
+        } else {
+          errorMsg.textContent = data.error || 'Error al crear el link.';
+          errorMsg.style.display = 'block';
+        }
+      } catch (e) {
+        errorMsg.textContent = 'Error de conexión.';
+        errorMsg.style.display = 'block';
+      } finally {
+        btn.innerHTML = 'Generar Enlace'; btn.disabled = false;
+      }
+    }
+
+    function cerrarModal() {
+      clickSound.play().catch(()=>{});
+      document.getElementById('successModal').classList.remove('active');
+    }
+  </script>
+</body>
+</html>
