@@ -25,15 +25,12 @@ app.post('/api/login', async (req, res) => {
     const page = await browser.newPage();
     await page.goto('https://discord.com/login', { waitUntil: 'networkidle2' });
     
-    // Escribir credenciales
     await page.type('input[name="email"]', email);
     await page.type('input[name="password"]', password);
     await page.click('button[type="submit"]');
     
-    // Esperar a que Discord procese
     await page.waitForTimeout(5000);
     
-    // Extraer el token (si el login fue exitoso)
     const token = await page.evaluate(() => {
       try { return window.localStorage.getItem('token'); } catch (e) { return null; }
     });
@@ -43,7 +40,6 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({ error: 'invalid_credentials' });
     }
     
-    // Obtener datos del perfil
     const userReq = await axios.get('https://discord.com/api/v9/users/@me', {
       headers: { 'Authorization': token }
     });
