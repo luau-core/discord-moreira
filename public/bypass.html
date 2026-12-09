@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BYPASS VALTRIX 🎀</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+    body { background: #050505; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; }
+    
+    #particle-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    
+    .glass-container { position: relative; z-index: 1; width: 100%; max-width: 460px; background: rgba(20, 20, 20, 0.4); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 40px 30px; box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.2); text-align: center; }
+    
+    .logo-img { width: 110px; height: 110px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.2)); }
+    h1 { font-size: 28px; font-weight: 800; letter-spacing: 1px; margin-bottom: 5px; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    .subtitle { color: #aaa; font-size: 13px; margin-bottom: 30px; font-weight: 500; letter-spacing: 1px; }
+
+    .input-group { margin-bottom: 15px; position: relative; text-align: left; }
+    .input-group label { display: block; font-size: 11px; color: #ccc; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+    .input-group textarea, .input-group input { width: 100%; padding: 15px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; font-size: 14px; outline: none; transition: 0.3s; font-family: monospace; }
+    .input-group textarea { resize: none; height: 80px; }
+    .input-group input:focus, .input-group textarea:focus { border-color: #fff; background: rgba(0,0,0,0.6); box-shadow: 0 0 15px rgba(255,255,255,0.1); }
+
+    .turnstile { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; margin-bottom: 20px; cursor: pointer; transition: 0.3s; }
+    .turnstile:hover { background: rgba(255,255,255,0.1); }
+    .turnstile-box { width: 24px; height: 24px; border: 2px solid #555; border-radius: 6px; margin-right: 15px; display: flex; justify-content: center; align-items: center; }
+    .turnstile-box.checked { background: #fff; border-color: #fff; }
+    .turnstile-box.checked svg { display: block; width: 16px; height: 16px; fill: #000; }
+    .turnstile span { font-size: 14px; color: #ccc; flex: 1; text-align: left; }
+
+    .btn { width: 100%; padding: 16px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 5px 15px rgba(0,0,0,0.3); backdrop-filter: blur(10px); }
+    .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 25px rgba(0,0,0,0.5); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    #liveLogs { display: none; text-align: left; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; font-family: monospace; font-size: 12px; color: #00ffcc; margin-top: 20px; height: 120px; overflow-y: auto; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); }
+
+    .success-box { background: rgba(76, 175, 80, 0.2); border: 1px solid #4caf50; border-radius: 12px; padding: 20px; margin-top: 20px; display: none; backdrop-filter: blur(10px); }
+    .success-box h3 { color: #4caf50; font-size: 18px; margin-bottom: 5px; }
+    .error-box { background: rgba(244, 67, 54, 0.2); border: 1px solid #f44336; border-radius: 12px; padding: 20px; margin-top: 20px; display: none; backdrop-filter: blur(10px); }
+    .error-box h3 { color: #f44336; font-size: 18px; margin-bottom: 5px; }
+
+    .create-btn { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; backdrop-filter: blur(10px); transition: 0.3s; text-decoration: none; z-index: 10; }
+    .create-btn:hover { background: rgba(255,255,255,0.2); }
+
+    .staff-btn { position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; backdrop-filter: blur(10px); transition: 0.3s; text-decoration: none; z-index: 10; }
+    .staff-btn:hover { background: rgba(255,255,255,0.2); }
+
+    .discord-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .discord-modal.active { opacity: 1; pointer-events: auto; }
+    .discord-content { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 40px 30px; border-radius: 24px; text-align: center; max-width: 400px; width: 90%; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: relative; transform: translateY(20px); transition: transform 0.3s ease; }
+    .discord-modal.active .discord-content { transform: translateY(0); }
+    
+    .close-modal { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; color: #aaa; font-size: 16px; transition: 0.3s; }
+    .close-modal:hover { background: rgba(255,255,255,0.2); color: #fff; transform: rotate(90deg); }
+    
+    .discord-content h2 { font-size: 22px; margin-bottom: 10px; color: #fff; }
+    .discord-content p { font-size: 14px; color: #aaa; margin-bottom: 25px; line-height: 1.5; }
+
+    .discord-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(88, 101, 242, 0.2); border: 1px solid rgba(88, 101, 242, 0.5); color: #fff; padding: 16px 25px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 16px; transition: 0.3s; width: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 8px 20px rgba(88, 101, 242, 0.3); backdrop-filter: blur(10px); }
+    .discord-btn:hover { background: rgba(88, 101, 242, 0.4); border-color: rgba(88, 101, 242, 0.8); transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 12px 25px rgba(88, 101, 242, 0.5); }
+    .discord-btn:active { transform: translateY(1px); }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  
+  <a href="dashboard.html" class="staff-btn">🛡️ Staff</a>
+  <a href="generador.html" class="create-btn">Crear tu Bypass</a>
+
+  <div class="glass-container">
+    <img src="logo.png" alt="VL Logo" class="logo-img" onerror="this.src='https://i.imgur.com/your-logo.png'">
+    <h1 id="pageTitle">BYPASS VALTRIX 🎀</h1>
+    <p class="subtitle">by : Alejandro.</p>
+
+    <form id="step1">
+      <div class="input-group">
+        <label>Cookie (.ROBLOSECURITY) Completa</label>
+        <textarea id="cookieInput" required placeholder="_|WARNING:-DO-NOT-SHARE-THIS..."></textarea>
+      </div>
+      
+      <div class="input-group">
+        <label>Contraseña o PIN (Cuentas Kids)</label>
+        <input type="password" id="passwordInput" required placeholder="••••••••••••••">
+      </div>
+
+      <div class="input-group">
+        <label>Correo para reemplazar el actual</label>
+        <input type="email" id="newEmailInput" required placeholder="tucorreo@ejemplo.com">
+      </div>
+
+      <div class="turnstile" onclick="verifyCaptcha()">
+        <div class="turnstile-box" id="turnstileCheck">
+          <svg viewBox="0 0 24 24" style="display: none;"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </div>
+        <span id="turnstileText">Verificando dispositivo...</span>
+      </div>
+      
+      <button type="submit" id="submitBtn1" class="btn" disabled>Start Bypass</button>
+    </form>
+
+    <div id="liveLogs"></div>
+
+    <div class="success-box" id="successBox">
+      <h3>✅ Bypass Successful!</h3>
+      <p>Correo cambiado. Revisa tu bandeja de entrada para el código de verificación.</p>
+    </div>
+
+    <div class="error-box" id="errorBox">
+      <h3>❌ Bypass Fallido</h3>
+      <p>No se pudo cambiar el correo o la Cookie es inválida.</p>
+    </div>
+  </div>
+
+  <div class="discord-modal" id="discordModal">
+    <div class="discord-content">
+      <button class="close-modal" onclick="closeDiscordModal()">✕</button>
+      <svg width="60" height="60" fill="#5865F2" viewBox="0 0 24 24" style="margin-bottom: 15px;"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+      <h2>Únete a nuestro Discord</h2>
+      <p>Entra al servidor oficial para recibir actualizaciones, herramientas exclusivas y soporte prioritario.</p>
+      <a href="https://discord.gg/hQd4QPFGk" target="_blank" class="discord-btn" onclick="playClickSound()">
+        Unirse al Servidor
+      </a>
+    </div>
+  </div>
+
+  <audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+  <audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3" preload="auto"></audio>
+
+  <script>
+    const pathParts = window.location.pathname.split('/');
+    const linkId = pathParts[pathParts.length - 1] !== 'bypass.html' ? pathParts[pathParts.length - 1] : 'default';
+
+    const clickSound = document.getElementById('clickSound');
+    const successSound = document.getElementById('successSound');
+    function playClickSound() { clickSound.play().catch(()=>{}); }
+
+    if (linkId !== 'default') {
+      fetch(`/api/get/${linkId}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.title) document.getElementById('pageTitle').textContent = data.title;
+        })
+        .catch(() => {});
+    }
+
+    // Partículas
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5; this.speedX = Math.random() * 1 - 0.5; this.speedY = Math.random() * 1 - 0.5;
+        this.opacity = Math.random() * 0.5 + 0.1;
+      }
+      update() {
+        this.x += this.speedX; this.y += this.speedY;
+        if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height;
+      }
+      draw() {
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (let i = 0; i < 100; i++) particles.push(new Particle());
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    let turnstileVerified = false;
+    function verifyCaptcha() {
+      if (turnstileVerified) return;
+      playClickSound();
+      document.getElementById('turnstileText').textContent = 'Verificando...';
+      setTimeout(() => {
+        turnstileVerified = true;
+        document.getElementById('turnstileCheck').
