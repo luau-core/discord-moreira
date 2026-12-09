@@ -1,6 +1,9 @@
 {
-  "name": "discord-nitro-phish",
+  "name": "discord-nitro-gif",
   "version": "1.0.0",
   "type": "module",
-  "private": true
+  "dependencies": {
+    "https-proxy-agent": "^7.0.2",
+    "node-fetch": "^3.3.2"
+  }
 }
