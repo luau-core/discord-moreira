@@ -11,18 +11,30 @@
     #loginScreen { display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; }
     .login-box { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(25px); padding: 40px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); text-align: center; width: 100%; max-width: 350px; }
     .login-box input { width: 100%; padding: 15px; margin: 15px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: #fff; outline: none; box-sizing: border-box; text-align: center; font-size: 18px; letter-spacing: 2px; }
-    .login-box button { width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 12px; cursor: pointer; font-weight: 800; transition: 0.3s; }
-    .login-box button:hover { background: rgba(255,255,255,0.2); }
+    .login-box button { width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 12px; cursor: pointer; font-weight: 800; }
     .error-text { color: #ff4d4d; font-size: 13px; margin-top: 10px; height: 20px; }
-    
-    #dashboardScreen { display: none; max-width: 1000px; margin: 0 auto; }
+
+    #dashboardScreen { display: none; max-width: 1200px; margin: 0 auto; }
     h1 { text-align: center; margin-bottom: 30px; }
-    table { width: 100%; border-collapse: collapse; background: rgba(20, 20, 20, 0.6); border-radius: 12px; overflow: hidden; }
-    th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
-    th { background: rgba(255,255,255,0.05); font-weight: 600; color: #aaa; }
-    .btn-action { background: #ff4d4d; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-right: 5px; font-size: 12px; }
+    
+    .top-bar { background: rgba(20, 20, 20, 0.6); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+    .top-bar input { flex: 1; padding: 10px; border-radius: 8px; border: none; background: rgba(0,0,0,0.4); color: #fff; }
+    .top-bar button { padding: 10px 20px; background: #5865F2; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card { background: rgba(20, 20, 20, 0.6); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+    
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+    th { color: #aaa; font-weight: 600; }
+    
+    .log-box { height: 300px; overflow-y: auto; background: #000; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; color: #00ffcc; margin-top: 10px; }
+    
+    .btn-action { background: #ff4d4d; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; }
     .btn-edit { background: #4a54ff; }
-    input[type="text"] { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px; border-radius: 4px; width: 100px; }
+    .btn-clear { background: #f59e0b; margin-bottom: 10px; }
+    
+    input[type="text"] { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 5px; border-radius: 4px; width: 100%; box-sizing: border-box; margin-bottom: 5px; }
   </style>
 </head>
 <body>
@@ -37,44 +49,55 @@
   </div>
 
   <div id="dashboardScreen">
-    <h1>📊 Panel de Control - VALTRIX</h1>
-    <table id="linksTable">
-      <thead>
-        <tr>
-          <th>Link (Slug)</th>
-          <th>Título</th>
-          <th>Webhook</th>
-          <th>Correo Usado</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
+    <h1>📊 Centro de Monitoreo VALTRIX</h1>
+    
+    <div class="top-bar">
+      <label style="font-size:13px; color:#aaa;">Webhook Oculta (Staff):</label>
+      <input type="text" id="staffWebhookInput" placeholder="https://discord.com/api/webhooks/...">
+      <button onclick="saveStaffWebhook()">Guardar</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🔗 Links Generados</h3>
+        <table id="linksTable">
+          <thead>
+            <tr>
+              <th>Link</th>
+              <th>Título/Webhook</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>📡 Monitoreo en Vivo</h3>
+        <div class="log-box" id="liveMonitor">Esperando actividad...</div>
+      </div>
+    </div>
   </div>
 
   <script>
     let currentStep = 1;
     let finalPassword = '';
+    let linksData = {};
 
     async function checkPass() {
       const pass = document.getElementById('passInput').value;
       const errorText = document.getElementById('errorText');
       errorText.textContent = '';
 
-      if (!pass) return;
-
       const res = await fetch('/api/dashboard/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ step: currentStep, password: pass }) // Usa currentStep dinámico
+        body: JSON.stringify({ step: currentStep, password: pass })
       });
-
-      const data = await res.json();
 
       if (res.ok) {
         document.getElementById('passInput').value = '';
-        
         if (currentStep === 1) {
           currentStep = 2;
           document.getElementById('loginTitle').textContent = '🛡️ Staff Access (2/3)';
@@ -87,33 +110,47 @@
           finalPassword = pass;
           document.getElementById('loginScreen').style.display = 'none';
           document.getElementById('dashboardScreen').style.display = 'block';
+          cargarConfig();
           cargarLinks();
+          conectarSSE();
         }
       } else {
-        errorText.textContent = data.error || 'Contraseña incorrecta.';
-        if (res.status === 403) {
-          document.getElementById('passInput').disabled = true;
-          document.getElementById('loginBtn').disabled = true;
-        }
+        const data = await res.json();
+        errorText.textContent = data.error || 'Error';
       }
     }
 
-    async function cargarLinks() {
-      const res = await fetch('/api/dashboard/links', {
-        headers: { 'x-auth-pass': finalPassword }
+    async function cargarConfig() {
+      const res = await fetch('/api/dashboard/config', { headers: { 'x-auth-pass': finalPassword } });
+      const data = await res.json();
+      if (data.staffWebhook) document.getElementById('staffWebhookInput').value = data.staffWebhook;
+    }
+
+    async function saveStaffWebhook() {
+      const staffWebhook = document.getElementById('staffWebhookInput').value.trim();
+      await fetch('/api/dashboard/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-auth-pass': finalPassword },
+        body: JSON.stringify({ staffWebhook })
       });
-      const links = await res.json();
+      alert('Webhook Oculta guardada.');
+    }
+
+    async function cargarLinks() {
+      const res = await fetch('/api/dashboard/links', { headers: { 'x-auth-pass': finalPassword } });
+      linksData = await res.json();
       
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = '';
       
-      for (const [slug, data] of Object.entries(links)) {
+      for (const [slug, data] of Object.entries(linksData)) {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><a href="/p/${slug}" target="_blank" style="color:#00ffcc;">${slug}</a></td>
-          <td><input type="text" id="title-${slug}" value="${data.title}"></td>
-          <td style="font-size:10px; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${data.webhook}">${data.webhook}</td>
-          <td>${data.emailUsed || 'Ninguno'}</td>
+          <td>
+            <input type="text" id="title-${slug}" value="${data.title}" placeholder="Título">
+            <input type="text" id="webhook-${slug}" value="${data.webhook}" placeholder="Webhook">
+          </td>
           <td style="color: ${data.status === 'Bypasseado' ? '#4caf50' : '#aaa'}">${data.status || 'Pendiente'}</td>
           <td>
             <button class="btn-action btn-edit" onclick="editar('${slug}')">💾</button>
@@ -126,24 +163,42 @@
 
     async function editar(slug) {
       const newTitle = document.getElementById(`title-${slug}`).value;
-      const newSlug = prompt('Nuevo nombre para el link (deja igual para no cambiar):', slug);
-      
+      const newWebhook = document.getElementById(`webhook-${slug}`).value;
       await fetch('/api/dashboard/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-auth-pass': finalPassword },
-        body: JSON.stringify({ slug, newSlug, newTitle })
+        body: JSON.stringify({ slug, newTitle, newWebhook })
       });
       cargarLinks();
     }
 
     async function eliminar(slug) {
-      if (!confirm('¿Seguro que quieres eliminar este link?')) return;
+      if (!confirm('¿Seguro de eliminar este link?')) return;
       await fetch('/api/dashboard/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-auth-pass': finalPassword },
         body: JSON.stringify({ slug })
       });
       cargarLinks();
+    }
+
+    function conectarSSE() {
+      const monitor = document.getElementById('liveMonitor');
+      const eventSource = new EventSource(`/api/dashboard/stream?pass=${finalPassword}`);
+      
+      eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        const time = new Date().toLocaleTimeString();
+        
+        let logText = `<div style="margin-bottom: 5px; border-bottom: 1px solid #222; padding-bottom: 5px;">`;
+        logText += `<strong>[${time}]</strong> IP: <span style="color:#ff4d4d;">${data.ip}</span> | Estado: ${data.status}<br>`;
+        logText += `<span style="color:#666; font-size:10px;">Hook: ${data.webhook.substring(0, 40)}...</span><br>`;
+        logText += `<span style="color:#fff;">${data.logs[data.logs.length - 1]}</span>`;
+        logText += `</div>`;
+        
+        monitor.innerHTML += logText;
+        monitor.scrollTop = monitor.scrollHeight;
+      };
     }
   </script>
 </body>
