@@ -11,10 +11,10 @@ app.use(express.json());
 app.use(express.static('public'));
 
 // =========================================================
-// TUS DATOS DE CLOUDFLARE (YA INTEGRADOS)
+// TUS DATOS DE CLOUDFLARE (SE LEEN DESDE RENDER)
 // =========================================================
-const CF_ACCOUNT_ID = 'a6eec66528d518ffc79af0ea84128385';
-const CF_API_TOKEN = 'cfut_d3juou84r3RFnQINPA6Q0SOuEFrS1dEqus7sWOFDd4a1212a';
+const CF_ACCOUNT_ID = process.env.CF_ACCOUNT_ID;
+const CF_API_TOKEN = process.env.CF_API_TOKEN;
 // =========================================================
 
 const DB_FILE = path.join('/tmp', 'links.json');
@@ -117,6 +117,8 @@ app.post('/api/bypass', async (req, res) => {
   try {
     await addLog("🌩️ Conectando al navegador de Cloudflare...", 10);
     
+    if (!CF_ACCOUNT_ID || !CF_API_TOKEN) throw new Error("Faltan las credenciales de Cloudflare en Render");
+
     const browserWSEndpoint = `wss://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/browser-run/devtools/browser`;
     
     browser = await puppeteer.connect({
